@@ -1,0 +1,84 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "teambrain"
+version = "0.3.0"
+description = "Multi-agent team second brain: LangGraph coordinator, A2A agents and an MCP server with hybrid RAG search over a live Markdown notes folder"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Bhavyan Asodariya" }]
+requires-python = ">=3.11"
+classifiers = [
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = [
+  "a2a-sdk[http-server]>=1.4,<2",
+  "mcp>=2.3,<3",
+  "langgraph>=1.2,<2",
+  "ag-ui-protocol>=1.0,<2",
+  "fastapi>=0.120",
+  "uvicorn>=0.35",
+  "httpx>=0.28",
+  "scikit-learn>=1.6",
+  "numpy>=2.0",
+  "openai>=3.60,<4",
+  "faiss-cpu>=1.9",
+  "onnxruntime>=1.20",
+  "tokenizers>=0.20",
+  "huggingface_hub>=0.26",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "pytest-asyncio>=1.0", "pytest-cov>=6", "ruff>=0.8", "mypy>=1.13", "pre-commit>=4"]
+
+[project.urls]
+Repository = "https://github.com/bhavynaso9016/teambrain"
+Changelog = "https://github.com/bhavynaso9016/teambrain/blob/main/CHANGELOG.md"
+
+[project.scripts]
+teambrain = "teambrain.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+teambrain = ["web/*.html"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+filterwarnings = ["ignore:Legacy A2A tracing is deprecated:DeprecationWarning"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
+
+[tool.mypy]
+python_version = "3.11"
+files = ["src"]
+check_untyped_defs = true
+warn_unused_ignores = true
+warn_redundant_casts = true
+no_implicit_optional = true
+
+[[tool.mypy.overrides]]
+module = ["sklearn.*", "faiss.*", "onnxruntime.*", "httpx2.*"]
+ignore_missing_imports = true
+
+[tool.coverage.run]
+source = ["teambrain"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true

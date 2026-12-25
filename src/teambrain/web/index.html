@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TeamBrain - team assistant</title>
+<style>
+  :root { --bg:#f6f7f9; --card:#fff; --ink:#1d2330; --muted:#5d6675; --line:#dde1e7; --accent:#1c69d4; --ok:#1f8a4c; --bad:#b3261e; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--bg); color:var(--ink); }
+  header { padding:16px 24px; background:var(--card); border-bottom:1px solid var(--line); }
+  header h1 { margin:0; font-size:18px; }
+  header p { margin:2px 0 0; color:var(--muted); font-size:13px; }
+  main { display:grid; grid-template-columns: minmax(0,3fr) minmax(0,2fr); gap:16px; padding:16px 24px; max-width:1200px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:16px; }
+  form { display:flex; gap:8px; }
+  input[type=text] { flex:1; padding:10px 12px; border:1px solid var(--line); border-radius:6px; font:inherit; }
+  button { padding:10px 16px; border:0; border-radius:6px; background:var(--accent); color:#fff; font:inherit; cursor:pointer; }
+  button:disabled { opacity:.5; cursor:default; }
+  .examples { margin-top:8px; display:flex; flex-wrap:wrap; gap:6px; }
+  .examples a { font-size:13px; color:var(--accent); cursor:pointer; text-decoration:underline; }
+  #answer { white-space:pre-wrap; margin-top:16px; min-height:60px; }
+  .chip { display:inline-block; padding:1px 7px; margin:1px 2px; border-radius:10px; background:#e8f0fc; color:var(--accent); font-size:12px; white-space:nowrap; }
+  .chip.bad { background:#fbe9e7; color:var(--bad); }
+  #status { margin-top:10px; font-size:13px; color:var(--muted); }
+  h2 { font-size:14px; margin:0 0 8px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); }
+  ol#timeline { list-style:none; margin:0; padding:0; font-size:13px; }
+  #timeline li { padding:6px 0; border-bottom:1px solid var(--line); }
+  #timeline .t { font-weight:600; }
+  #timeline .sub { color:var(--muted); }
+  #timeline .ok { color:var(--ok); } #timeline .err { color:var(--bad); }
+  code { font-size:12px; background:#f0f2f5; padding:1px 4px; border-radius:4px; }
+  @media (max-width: 800px) { main { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>TeamBrain</h1>
+  <p>Team assistant: a coordinator agent asks the knowledge agent and the product data agent over A2A. Both use MCP tools. This page reads the AG-UI event stream.</p>
+</header>
+<main>
+  <section class="card">
+    <form id="ask">
+      <input id="q" type="text" maxlength="2000" placeholder="Ask about decisions, parts or change requests" autocomplete="off" required>
+      <button id="go" type="submit">Ask</button>
+    </form>
+    <div class="examples" id="examples"></div>
+    <div id="status"></div>
+    <div id="answer"></div>
+    <div id="sources"></div>
+  </section>
+  <section class="card">
+    <h2>What the agents did</h2>
+    <ol id="timeline"></ol>
+  </section>
+</main>
+<script>
+const EXAMPLES = [
+  "Why did we change the radar bracket material and what is the status of CR-2026-031?",
+  "Which change requests are open?",
+  "How is a part released?",
+  "What did we learn from the camera harness connector problem?"
+];
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const names = {};
+EXAMPLES.forEach(e => { const a = document.createElement("a"); a.textContent = e; a.onclick = () => { $("q").value = e; }; $("examples").appendChild(a); });
+
+function renderAnswer(text, bad = []) {
+  return esc(text).replace(/\[(note|part|cr):([A-Za-z0-9_.\-]+)\]/g, (m, k, id) =>
+    `<span class="chip${bad.includes(k + ":" + id) ? " bad" : ""}">${k}:${id}</span>`);
+}
+function addStep(html) { const li = document.createElement("li"); li.innerHTML = html; $("timeline").appendChild(li); }
+
+function handle(ev, state) {
+  switch (ev.type) {
+    case "RUN_STARTED": $("status").textContent = "Running..."; break;
+    case "STEP_STARTED": $("status").textContent = "Step: " + ev.stepName; break;
+    case "CUSTOM":
+      if (ev.name === "plan") addStep(`<span class="t">Plan</span> <span class="sub">(${esc(ev.value.planner)})</span>: ` +
+        ev.value.tasks.map(t => `<code>${esc(t.agent)}</code>`).join(", "));
+      if (ev.name === "sources") {
+        state.bad = ev.value.unsupported || [];
+        $("answer").innerHTML = renderAnswer(state.text, state.bad);
+        const weak = ev.value.weak_claims || [];
+        $("sources").innerHTML = (ev.value.grounded
+          ? `<p class="sub">All ${ev.value.cited.length} citations were found in the agents' tool results.</p>`
+          : `<p style="color:var(--bad)">Unverified citations: ${ev.value.unsupported.map(esc).join(", ")}</p>`) +
+          (weak.length
+            ? `<p style="color:var(--bad)">Check these statements, the cited note may not support them:</p><ul>` +
+              weak.map(w => `<li>${esc(w.text)} <span class="sub">[note:${esc(w.note_id)}] ${esc(w.reason)}</span></li>`).join("") + "</ul>"
+            : (ev.value.claims_checked ? `<p class="sub">${ev.value.claims_checked} statements checked against their notes: all supported.</p>` : ""));
+      }
+      break;
+    case "SUBAGENT_STARTED": names[ev.subagentRunId] = ev.name;
+      addStep(`<span class="t">${esc(ev.name)} agent</span> got a task over A2A`); break;
+    case "TOOL_CALL_START": state.calls[ev.toolCallId] = { name: ev.toolCallName, run: ev.subagentRunId, args: "" }; break;
+    case "TOOL_CALL_ARGS": state.calls[ev.toolCallId].args += ev.delta; break;
+    case "TOOL_CALL_RESULT": {
+      const c = state.calls[ev.toolCallId];
+      addStep(`<span class="sub">${esc(names[c.run] || "")} &rarr; MCP</span> <code>${esc(c.name)}(${esc(c.args)})</code>`); break; }
+    case "SUBAGENT_FINISHED": addStep(`<span class="ok">${esc(names[ev.subagentRunId])} agent finished</span> <span class="sub">${ev.result ? ev.result.latency_ms + " ms" : ""}</span>`); break;
+    case "SUBAGENT_ERROR": addStep(`<span class="err">${esc(names[ev.subagentRunId])} agent failed: ${esc(ev.message)}</span>`); break;
+    case "TEXT_MESSAGE_CONTENT": state.text += ev.delta; $("answer").innerHTML = renderAnswer(state.text); break;
+    case "RUN_ERROR": $("status").textContent = "Error: " + ev.message; break;
+    case "RUN_FINISHED": $("status").textContent = "Done."; break;
+  }
+}
+
+$("ask").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const question = $("q").value.trim();
+  if (!question) return;
+  $("go").disabled = true; $("answer").textContent = ""; $("sources").textContent = ""; $("timeline").innerHTML = "";
+  const state = { text: "", calls: {}, bad: [] };
+  const body = { threadId: crypto.randomUUID(), runId: crypto.randomUUID(), state: {}, tools: [], context: [],
+                 forwardedProps: {}, messages: [{ id: crypto.randomUUID(), role: "user", content: question }] };
+  try {
+    const res = await fetch("/agui", { method: "POST", headers: { "Content-Type": "application/json", "Accept": "text/event-stream" }, body: JSON.stringify(body) });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const reader = res.body.getReader(); const dec = new TextDecoder(); let buf = "";
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buf += dec.decode(value, { stream: true });
+      let i;
+      while ((i = buf.indexOf("\n\n")) >= 0) {
+        const chunk = buf.slice(0, i); buf = buf.slice(i + 2);
+        const line = chunk.split("\n").find(l => l.startsWith("data: "));
+        if (line) handle(JSON.parse(line.slice(6)), state);
+      }
+    }
+  } catch (err) { $("status").textContent = "Request failed: " + err.message; }
+  finally { $("go").disabled = false; }
+});
+// A link like /?q=Which+change+requests+are+open%3F asks right away.
+const preset = new URLSearchParams(location.search).get("q");
+if (preset) { $("q").value = preset; $("ask").requestSubmit(); }
+</script>
+</body>
+</html>

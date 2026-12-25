@@ -1,0 +1,12 @@
+[
+  {"question": "Why did we change the radar bracket material?", "agents": ["knowledge"], "sources": ["note:decision-radar-bracket-material"]},
+  {"question": "What is the status of PN-10021?", "agents": ["product"], "sources": ["part:PN-10021"]},
+  {"question": "Why was the radar bracket changed and what is the status of CR-2026-031?", "agents": ["knowledge", "product"], "sources": ["note:decision-radar-bracket-material", "cr:CR-2026-031"]},
+  {"question": "Which change requests are open?", "agents": ["product"], "sources": ["cr:CR-2026-041", "cr:CR-2026-044", "cr:CR-2026-049"]},
+  {"question": "How is a part released in the PDM system?", "agents": ["knowledge"], "sources": ["note:howto-part-release-process"]},
+  {"question": "What did we learn from the camera harness connector problem?", "agents": ["knowledge"], "sources": ["note:lessons-learned-camera-harness"]},
+  {"question": "Who supplies PN-10055 and is there a change request for it?", "agents": ["product"], "sources": ["part:PN-10055", "cr:CR-2026-037"]},
+  {"question": "What does effectivity mean?", "agents": ["knowledge"], "sources": ["note:glossary-pdm-terms"]},
+  {"question": "Explain the hot spot on the battery cooling plate and show the change request status for PN-20110.", "agents": ["knowledge", "product"], "sources": ["note:battery-cooling-hotspot-analysis", "cr:CR-2026-049"]},
+  {"question": "How are part numbers built?", "agents": ["knowledge"], "sources": ["note:howto-part-number-convention"]}
+]

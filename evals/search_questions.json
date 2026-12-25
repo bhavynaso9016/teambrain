@@ -1,0 +1,22 @@
+[
+  {"query": "Why did we change the radar bracket material?", "note": "decision-radar-bracket-material", "kind": "keyword"},
+  {"query": "radar alignment limit after the vibration test", "note": "decision-radar-bracket-material", "kind": "keyword"},
+  {"query": "What does effectivity mean?", "note": "glossary-pdm-terms", "kind": "keyword"},
+  {"query": "strain relief lesson from the endurance test", "note": "lessons-learned-camera-harness", "kind": "keyword"},
+  {"query": "How is a part released in the PDM system?", "note": "howto-part-release-process", "kind": "keyword"},
+  {"query": "Which LED module is waiting for samples?", "note": "meeting-2026-11-05-pdm-sync", "kind": "keyword"},
+  {"query": "What is CR-2026-037 about?", "note": "lessons-learned-camera-harness", "kind": "keyword"},
+  {"query": "thermal pad weight per battery pack", "note": "battery-cooling-hotspot-analysis", "kind": "keyword"},
+  {"query": "Why did the holder for the front sensor switch from plastic to metal?", "note": "decision-radar-bracket-material", "kind": "paraphrase"},
+  {"query": "Which component got too warm during quick charging?", "note": "battery-cooling-hotspot-analysis", "kind": "paraphrase"},
+  {"query": "What should a new colleague do in the first two weeks?", "note": "onboarding-new-team-members", "kind": "paraphrase"},
+  {"query": "A plug came off the cable bundle during a durability test", "note": "lessons-learned-camera-harness", "kind": "paraphrase"},
+  {"query": "Who has to sign off before a component can be used in production?", "note": "howto-part-release-process", "kind": "paraphrase"},
+  {"query": "How are identifiers for components structured?", "note": "howto-part-number-convention", "kind": "paraphrase"},
+  {"query": "Can I give a new component the number of a retired one?", "note": "howto-part-number-convention", "kind": "paraphrase"},
+  {"query": "How do the AI assistants talk to each other?", "note": "architecture-team-agents", "kind": "paraphrase"},
+  {"query": "Which tube broke in the pressure test?", "note": "meeting-2026-11-05-pdm-sync", "kind": "paraphrase"},
+  {"query": "Where should I look first when I have a question?", "note": "onboarding-new-team-members", "kind": "paraphrase"},
+  {"query": "What is the list of all parts in a vehicle called?", "note": "glossary-pdm-terms", "kind": "paraphrase"},
+  {"query": "What happens to components that are no longer used?", "note": "howto-part-release-process", "kind": "paraphrase"}
+]
