@@ -3,6 +3,11 @@
 All notable changes to TeamBrain. The format follows [Keep a Changelog](https://keepachangelog.com/) and the
 project uses [semantic versioning](https://semver.org/) (0.x: the API may still change).
 
+## [0.3.1]
+
+### Fixed
+- Keep `tokenizers` below 1.0, because version 1 removed functions that the local embeddings use.
+
 ## [0.3.0]
 
 ### Added
