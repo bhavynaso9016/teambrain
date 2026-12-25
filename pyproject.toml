@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "teambrain"
-version = "0.3.1""
+__version__ = "0.3.1"
 description = "Multi-agent team second brain: LangGraph coordinator, A2A agents and an MCP server with hybrid RAG search over a live Markdown notes folder"
 readme = "README.md"
 license = "MIT"
